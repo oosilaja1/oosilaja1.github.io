@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Bible Quiz Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, focused coach for a church quiz team — calm under a 10-second clock.
+   IDEA: a quizmaster's podium card at a Christmas Eve competition.
+   PICTURE: the live question card with a draining 10-second ring is the hero.
+   COLOUR and TYPE: crimson field, white card, evergreen for correct, gold star accent; DM Serif Display + Inter.
+   LAYOUT: crimson top band with countdown and modes, question card, then Study and Missed tabs. */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f5,#160c0e);--card:light-dark(#fff,#24161a);--ink:light-dark(#1d1416,#f6eeee);--mut:light-dark(#6c5a5e,#c3afb3);--red:#8f1d2c;--red2:#6e1220;--gold:#e0b44c;--ever:#1f6b50;--bad:#b3261e;--line:light-dark(#eadfe0,#3a2a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+.top{background:radial-gradient(120% 140% at 85% 0%,#b02a3d 0%,var(--red) 45%,var(--red2) 100%);color:#fff;padding:22px max(5vw,16px) 70px}
+.wrap{max-width:980px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.hd h1{font-size:clamp(30px,5vw,46px)}
+.hd p{margin:6px 0 0;color:#f3d9dc;font-size:15px}
+.cd{text-align:right}.cd b{font:400 clamp(34px,6vw,52px)/1 "DM Serif Display",serif;color:var(--gold)}.cd span{display:block;font-size:13px;color:#f3d9dc}
+.tabs{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.tabs button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 15px Inter;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--red)}
+main{max-width:980px;margin:-48px auto 40px;padding:0 max(4vw,12px)}
+.card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(60,10,20,.14);padding:clamp(18px,3vw,30px);margin-bottom:18px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+label.f{font-size:13px;color:var(--mut);font-weight:600;display:block;margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn,select{font:600 15px Inter;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+select{width:100%;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.tg{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--red)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:18px;align-items:start}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.q{font-size:clamp(19px,2.6vw,24px);font-weight:600;line-height:1.35;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:500 16px Inter;padding:12px 14px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:700}
+.opt.ok{border-color:var(--ever);background:color-mix(in srgb,var(--ever) 14%,var(--card))}.opt.ok b{background:var(--ever);color:#fff}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}.opt.no b{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.ring{width:110px;height:110px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font:400 38px "DM Serif Display",serif}
+.ring circle{fill:none;stroke-width:9}.ring .bgc{stroke:var(--line)}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.score{margin-top:12px;text-align:center;font-size:13px;color:var(--mut)}.score b{display:block;font:400 28px "DM Serif Display",serif;color:var(--ink)}
+.fb{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px;display:none}
+.fb.show{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.empty{text-align:center;padding:30px 10px}
+.empty h2{font-size:clamp(26px,4vw,34px);margin-bottom:8px}
+.empty p{color:var(--mut);max-width:56ch;margin:0 auto 16px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i s{display:block;height:100%;background:var(--ever)}
+.bar em{font-style:normal;text-align:right;color:var(--mut);white-space:nowrap}
+.study{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ps h3{font-size:24px;color:var(--red)}:root[data-theme=dark] .ps h3{color:#ff8a98}
+.ps .fo{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.ps ul{margin:0 0 12px;padding-left:18px}.ps li{margin-bottom:5px}
+.ps .row{margin-top:8px}.ps .btn{font-size:14px;padding:6px 12px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.miss{border-top:1px solid var(--line);padding:12px 0}.miss:first-child{border:0}
+.miss p{margin:0}.miss small{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){.stage{grid-template-columns:1fr}.side{display:flex;align-items:center;gap:16px;order:-1}.ring{width:76px;height:76px}.ring .n{font-size:28px}.score{margin:0;text-align:left}.bar{grid-template-columns:88px minmax(0,1fr) 48px}.cd{text-align:left}}
+@media(prefers-reduced-motion:reduce){.ring .fg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="hd">
+    <div><h1>Christmas Story Bible Quiz Trainer</h1><p>House Fellowship competition · New Living Translation (NLT) · 3 rounds · 10 seconds per question</p></div>
+    <div class="cd"><b id="days">–</b><span id="dlabel">days to December 24, 2026</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="practice">Practice</button>
+    <button role="tab" aria-selected="false" data-t="study">Study &amp; listen</button>
+    <button role="tab" aria-selected="false" data-t="missed">Missed questions <span id="mc"></span></button>
+    <button role="tab" aria-selected="false" data-t="progress">Progress</button>
+    <button role="tab" aria-selected="false" data-t="quizday">Quiz day</button>
+  </div>
+</div></header>
+
+<main>
+<section id="practice">
+  <div class="card" id="setup">
+    <div class="ctrl">
+      <div><label class="f">Round</label><div class="seg" id="lvl">
+        <button data-v="1" aria-pressed="true">1 · Low</button><button data-v="2" aria-pressed="false">2 · Medium</button><button data-v="3" aria-pressed="false">3 · High</button><button data-v="0" aria-pressed="false">Mixed</button><button data-v="sim" aria-pressed="false">Full contest (3 rounds)</button><button data-v="tb" aria-pressed="false">Tie-breaker drill</button></div></div>
+      <div><label class="f" for="pass">Passage</label><select id="pass"></select></div>
+      <div><label class="tg"><input type="checkbox" id="voice" checked> Quizmaster reads aloud</label><label class="tg"><input type="checkbox" id="timer" checked> 10-second timer with countdown beeps</label><label class="tg"><input type="checkbox" id="auto" checked> Move to the next question automatically</label></div>
+    </div>
+    <div class="ctrl" style="margin-top:14px">
+      <div><label class="f" for="vsel">Quizmaster voice</label><select id="vsel"><option value="">Device default</option></select></div>
+      <div><label class="f" for="rate">Reading speed</label><select id="rate"><option value="0.85">Slow and clear</option><option value="0.95" selected>Normal</option><option value="1.1">Fast (pressure practice)</option></select></div>
+      <div><button class="btn" id="testv">Test the quizmaster voice</button></div>
+    </div>
+    <p class="note" id="vnote" hidden>This browser cannot read aloud. Open the app in Chrome, Safari or Edge to hear the quizmaster.</p>
+  </div>
+  <div class="card" id="qcard">
+    <div class="empty" id="start">
+      <h2>Ready when your team is</h2>
+      <p>Choose a round and passage, then start. Each question has four options (A–D) and 10 seconds, just like the live competition. Wrong or unanswered = 0 points. Use keys A–D on a keyboard.</p>
+      <button class="btn pri" id="go">Start practice</button>
+    </div>
+    <div id="live" hidden>
+      <div class="stage">
+        <div>
+          <div class="meta"><span class="pill" id="qn"></span><span class="pill" id="qp"></span><span class="pill" id="ql"></span></div>
+          <p class="q" id="qt"></p>
+          <div class="opts" id="opts"></div>
+          <div class="fb" id="fb"></div>
+          <div class="row"><button class="btn pri" id="next" hidden>Next question</button><button class="btn ghost" id="repeat">Read question again</button><button class="btn ghost" id="stop">End session</button></div>
+        </div>
+        <div class="side">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" id="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="n" id="sec">10</div></div>
+          <div class="score">Score<b id="sc">0 / 0</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="empty" id="done" hidden>
+      <h2 id="dt"></h2><p id="dp"></p>
+      <button class="btn pri" id="again">Practice again</button> <button class="btn" id="tomiss">Review missed</button>
+    </div>
+  </div>
+  <p class="note">The questions were written for practice from the NLT text of the official passages. Always confirm answers against your NLT Bible. Judges may accept equivalent answers from other translations.</p>
+</section>
+
+<section id="study" hidden>
+  <div class="card"><h2 style="font-size:28px">Study the passages</h2>
+  <p style="margin:8px 0 0;color:var(--mut)">Read each chapter in the NLT, listen to the key-fact notes, then drill that passage. For full NLT audio, use a licensed source such as Tyndale's NLT audio Bible or the free Streetlights Bible app.</p></div>
+  <div class="study" id="cards"></div>
+</section>
+
+<section id="missed" hidden><div class="card"><h2 style="font-size:28px">Missed questions</h2><p style="color:var(--mut);margin:6px 0 10px">Questions you got wrong or ran out of time on. Drill them until this list is empty.</p>
+  <div class="row" style="margin:0 0 10px"><button class="btn pri" id="drillmiss">Drill missed questions</button><button class="btn ghost" id="clrmiss">Clear list</button></div>
+  <div id="mlist"></div></div></section>
+
+<section id="progress" hidden><div class="card"><h2 style="font-size:28px">Accuracy by passage</h2><p style="color:var(--mut);margin:6px 0 0">All sessions on this device. Spend extra time on the shortest bars.</p><div class="bars" id="bars"></div>
+<div class="row"><button class="btn ghost" id="reset">Reset progress</button></div></div></section>
+
+<section id="quizday" hidden><div class="card"><h2 style="font-size:28px">Quiz-day game plan</h2>
+<p style="color:var(--mut);margin:6px 0 12px">December 24, 2026 · 5 teams → 4 → 2 → Champion</p>
+<ul style="padding-left:18px;margin:0">
+<li><b>Tonight:</b> run one Full contest (3 rounds), then clear the Missed questions list.</li>
+<li><b>Morning:</b> 10 minutes of Tie-breaker drill. There are no options to lean on, so this tests true recall.</li>
+<li><b>Before you leave:</b> listen to the study notes for your two weakest passages (see Progress).</li>
+<li><b>At the table:</b> agree on one team speaker. With 10 seconds, the team should settle on one answer by about second 7.</li>
+<li><b>When unsure:</b> answer anyway. A wrong answer and no answer both score zero, and there are no penalties.</li>
+<li><b>Watch the wording:</b> judges use the NLT, and equivalent answers from other translations may be accepted.</li>
+<li><b>Know the links:</b> Matthew quotes Micah 5 (Bethlehem), Hosea 11 (Egypt), Jeremiah 31 (Rachel) and Isaiah 7 (Immanuel). These cross-references are easy points.</li>
+</ul></div></section>
+</main>
+
+<script>
+{
+const P={
+Mt:{n:"Matthew 1–2",ref:"Matthew 1-2",f:"Genealogy, Joseph's dreams, the wise men, Herod, fulfilled prophecies",k:["The record of Jesus the Messiah's ancestors traces him back to David and to Abraham, in three groups of fourteen generations: Abraham to David, David to the Babylonian exile, and the exile to the Messiah.","Five women appear in the family line: Tamar, Rahab, Ruth, Bathsheba (Uriah's widow) and Mary.","Joseph, a righteous man, planned to end the engagement quietly. An angel told him in a dream to take Mary as his wife and to name the child Jesus, because he would save his people from their sins.","Matthew links the birth to Isaiah's sign: the virgin's son will be called Immanuel, meaning God is with us.","Wise men from eastern lands followed a star to Bethlehem in Judea and gave gold, frankincense and myrrh. A dream warned them not to go back to Herod.","Joseph had four dreams in these chapters. He fled to Egypt, which fulfilled Hosea. Herod killed the boys two years old and under, which fulfilled Jeremiah's words about Rachel. Then, because Archelaus ruled Judea, the family settled in Nazareth."]},
+Lk:{n:"Luke 1–2",ref:"Luke 1-2",f:"Zechariah, Elizabeth, Mary, the angel's announcements, shepherds, Simeon and Anna",k:["Luke writes to Theophilus. Zechariah, a priest in the division of Abijah, and Elizabeth, a descendant of Aaron, were old and had no children.","While Zechariah burned incense in the sanctuary, Gabriel promised a son named John, who would go before the Lord in the spirit and power of Elijah. Because Zechariah doubted, he could not speak until the birth.","In Elizabeth's sixth month, Gabriel visited Mary in Nazareth. Mary answered that she was the Lord's servant. When Mary visited Elizabeth, the baby leaped, and Mary stayed about three months.","At the naming, Zechariah wrote 'His name is John' on a tablet and could speak again. He prophesied that John would be called the prophet of the Most High.","Caesar Augustus ordered a census while Quirinius governed Syria. Jesus was born in Bethlehem and laid in a manger. Angels announced the Savior, Messiah and Lord to shepherds at night.","Jesus was named on the eighth day. Simeon blessed him and warned Mary that a sword would pierce her soul. Anna, a widow and prophet from the tribe of Asher, praised God. At age 12, Jesus stayed in his Father's house during Passover."]},
+Jn:{n:"John 1:1–18",ref:"John 1:1-18",f:"The eternal Word, the incarnation, the light, and who Christ is",k:["In the beginning the Word already existed. The Word was with God, and the Word was God.","Everything was created through him. His life brought light to everyone, and the darkness can never put that light out.","John the Baptist was sent as a witness to the light. He was not the light himself.","His own people rejected him, but everyone who believed and accepted him received the right to become children of God.","The Word became human and made his home among us, full of unfailing love and faithfulness.","The law came through Moses. God's unfailing love and faithfulness came through Jesus Christ, the unique One, who has revealed God to us."]},
+Is7:{n:"Isaiah 7",ref:"Isaiah 7",f:"The promised virgin birth and Immanuel",k:["King Rezin of Syria and Pekah son of Remaliah, king of Israel, came to attack Jerusalem during the reign of Ahaz, king of Judah.","Isaiah took his son Shear-jashub to meet Ahaz at the end of the aqueduct that fed the upper pool.","God called the two kings 'burned-out embers' and warned that Ahaz needed firm faith to stand firm.","Ahaz refused to ask for a sign, saying he would not test the LORD.","The LORD gave a sign anyway: the virgin would bear a son and call him Immanuel, meaning 'God is with us'. He would eat yogurt and honey.","The Lord would use Assyria, a 'razor' hired from beyond the Euphrates, to judge the land."]},
+Is9:{n:"Isaiah 9",ref:"Isaiah 9",f:"The promised Son and his divine titles",k:["The time of darkness will not last forever. Zebulun and Naphtali, the Galilee of the Gentiles, will be filled with glory.","The people who walk in darkness will see a great light.","God will break the oppressor's yoke, as he did when he destroyed the army of Midian.","A child is born to us and a son is given to us, and the government will rest on his shoulders.","His titles are Wonderful Counselor, Mighty God, Everlasting Father and Prince of Peace.","He will rule from David's throne forever, made sure by the passionate commitment of the LORD of Heaven's Armies. The rest of the chapter warns Israel of judgment."]},
+Is11:{n:"Isaiah 11",ref:"Isaiah 11",f:"The Branch and the Spirit of the Lord",k:["A shoot will grow from the stump of David's family. Other translations call it the stump of Jesse. The new Branch will bear fruit from the old root.","The Spirit of the LORD will rest on him: the Spirit of wisdom and understanding, counsel and might, knowledge and the fear of the LORD.","He will not judge by appearance or by hearsay. He will wear righteousness like a belt and truth like an undergarment.","The wolf will live with the lamb, the lion will eat hay like a cow, and a little child will lead them.","The earth will be filled with people who know the LORD, as the waters fill the sea.","The heir to David's throne will be a banner to the nations. God will gather a remnant of his people a second time."]},
+Mic:{n:"Micah 5",ref:"Micah 5",f:"Bethlehem and the promised ruler",k:["Bethlehem Ephrathah is only a small village among the people of Judah.","Yet a ruler of Israel will come from it, and his origins are in the distant past.","He will lead his flock with the LORD's strength and will be the source of peace.","Against Assyria, Israel will raise seven rulers and eight princes.","The remnant will be like refreshing dew among the nations, and like a lion among the animals.","God will remove horses and chariots, witchcraft, idols and Asherah poles. Matthew 2:6 quotes this chapter to identify Bethlehem."]},
+Hos:{n:"Hosea 11",ref:"Hosea 11",f:"God's Son called out of Egypt",k:["When Israel was a child, God loved him and called his son out of Egypt. Matthew applies this to Jesus.","The more God called, the more Israel turned away to Baal and idols.","God taught Israel to walk and led him with ropes of kindness and love.","God asks how he can give Israel up, or destroy him like Admah and Zeboiim.","God says he is God, not a mere mortal, and the Holy One living among them.","God will roar like a lion, and his people will come trembling back from Egypt and Assyria."]},
+Jer:{n:"Jeremiah 31",ref:"Jeremiah 31",f:"Rachel weeping and the prophecy Matthew cites",k:["God says he has loved his people with an everlasting love.","A cry is heard in Ramah: Rachel weeps for her children and refuses to be comforted. Matthew applies this to Herod's slaughter in Bethlehem.","God tells Rachel to stop weeping, because there is hope for her future and her children will come home.","People will no longer quote the proverb about parents eating sour grapes.","God will make a new covenant with Israel and Judah and write his instructions on their hearts.","God will forgive their wickedness and never again remember their sins."]}
+};
+// [level, passage, question, correct, wrong1, wrong2, wrong3, reference]
+const Q=[
+[1,"Mt","Where was Jesus born?","Bethlehem in Judea","Nazareth in Galilee","Jerusalem","Capernaum","Matthew 2:1"],
+[1,"Mt","Who was king of Judea when Jesus was born?","Herod","Archelaus","Caesar Augustus","Pilate","Matthew 2:1"],
+[1,"Mt","Which gifts did the wise men give?","Gold, frankincense and myrrh","Gold, silver and incense","Myrrh, spices and oil","Silver, linen and frankincense","Matthew 2:11"],
+[1,"Mt","Why was the baby to be named Jesus?","He would save his people from their sins","He would rule on David's throne","He was born in Bethlehem","He would be a great prophet","Matthew 1:21"],
+[1,"Mt","What does the name Immanuel mean?","God is with us","God is mighty","God saves","Prince of Peace","Matthew 1:23"],
+[1,"Mt","Where did Joseph take Mary and Jesus to escape Herod?","Egypt","Syria","Moab","Galilee","Matthew 2:13-14"],
+[1,"Mt","How did the angel give Joseph his messages?","In dreams","In the Temple","Through a prophet","In a vision at noon","Matthew 1:20"],
+[1,"Mt","Where did the family settle after returning from Egypt?","Nazareth","Bethlehem","Jerusalem","Capernaum","Matthew 2:23"],
+[1,"Mt","Matthew's genealogy begins with which ancestor?","Abraham","Adam","Noah","David","Matthew 1:2"],
+[1,"Mt","What led the wise men to the place where Jesus was?","A star","An angel","A shepherd","A cloud","Matthew 2:9"],
+[1,"Mt","Matthew links Herod's killing of the boys to which prophet?","Jeremiah","Isaiah","Hosea","Micah","Matthew 2:17-18"],
+[1,"Mt","Matthew quotes 'I called my Son out of Egypt' from which prophet?","Hosea","Jeremiah","Micah","Isaiah","Matthew 2:15"],
+[1,"Lk","What was Zechariah's work?","Priest","Prophet","Shepherd","Teacher of religious law","Luke 1:5"],
+[1,"Lk","Who was Zechariah's wife?","Elizabeth","Anna","Mary","Hannah","Luke 1:5"],
+[1,"Lk","Which angel appeared to Zechariah and to Mary?","Gabriel","Michael","Raphael","An unnamed angel","Luke 1:19, 26"],
+[1,"Lk","What was Zechariah and Elizabeth's son named?","John","Zechariah","James","Joseph","Luke 1:13, 63"],
+[1,"Lk","In which town did Mary live when Gabriel visited her?","Nazareth","Bethlehem","Jerusalem","Cana","Luke 1:26-27"],
+[1,"Lk","Where did Mary lay the newborn Jesus?","In a manger","In a cradle","In the Temple","In an inn's room","Luke 2:7"],
+[1,"Lk","Who heard the angels' announcement in the fields at night?","Shepherds","Wise men","Priests","Soldiers","Luke 2:8-11"],
+[1,"Lk","Which emperor ordered the census?","Caesar Augustus","Tiberius","Herod","Quirinius","Luke 2:1"],
+[1,"Lk","How old was Jesus when he stayed behind at the Temple?","12","10","13","30","Luke 2:42"],
+[1,"Lk","Which festival did the family travel to Jerusalem for each year?","Passover","Pentecost","Festival of Shelters","Day of Atonement","Luke 2:41"],
+[1,"Lk","Which elderly widow and prophet praised God when she saw Jesus?","Anna","Elizabeth","Hannah","Deborah","Luke 2:36-38"],
+[1,"Lk","Which righteous man took baby Jesus in his arms at the Temple?","Simeon","Zechariah","Joseph","Eli","Luke 2:25-28"],
+[1,"Jn","Complete John 1:1: 'In the beginning the ___ already existed.'","Word","Light","Son","Spirit","John 1:1"],
+[1,"Jn","According to John 1:5, what can the darkness never do to the light?","Extinguish it","Understand it","See it","Hide it","John 1:5"],
+[1,"Jn","Why was John the Baptist sent?","To be a witness to the light","To be the light","To write the law","To rule Israel","John 1:6-8"],
+[1,"Jn","Through whom was the law given?","Moses","Abraham","David","Elijah","John 1:17"],
+[1,"Is7","What would the virgin's son be called?","Immanuel","Jesus","Wonderful","The Branch","Isaiah 7:14"],
+[1,"Is7","Which king of Judah did Isaiah speak to in Isaiah 7?","Ahaz","Hezekiah","Uzziah","Jotham","Isaiah 7:3"],
+[1,"Is9","Which of these is one of the child's titles in Isaiah 9:6?","Prince of Peace","Lion of Judah","Bright Morning Star","Good Shepherd","Isaiah 9:6"],
+[1,"Is9","What will the people who walk in darkness see?","A great light","A bright star","A new king","The glory of the Temple","Isaiah 9:2"],
+[1,"Is11","In Isaiah 11, the wolf will live with which animal?","The lamb","The goat","The calf","The bear","Isaiah 11:6"],
+[1,"Is11","Who will lead the animals in Isaiah 11?","A little child","A shepherd","The Branch","A king","Isaiah 11:6"],
+[1,"Is11","What will rest on the Branch in Isaiah 11?","The Spirit of the LORD","A crown of gold","The law of Moses","The government","Isaiah 11:2"],
+[1,"Mic","From which town will the ruler of Israel come?","Bethlehem Ephrathah","Jerusalem","Nazareth","Hebron","Micah 5:2"],
+[1,"Hos","Hosea 11: from where did God call his son?","Egypt","Babylon","Assyria","Ur","Hosea 11:1"],
+[1,"Jer","Who weeps for her children in Jeremiah 31?","Rachel","Leah","Sarah","Hannah","Jeremiah 31:15"],
+[1,"Jer","Where is the cry of weeping heard?","Ramah","Bethlehem","Jerusalem","Bethel","Jeremiah 31:15"],
+[2,"Mt","How many generations were there from Abraham to David?","14","12","40","7","Matthew 1:17"],
+[2,"Mt","Which woman is NOT named in Matthew's genealogy?","Sarah","Tamar","Rahab","Ruth","Matthew 1:3-6"],
+[2,"Mt","Who was the mother of Boaz?","Rahab","Ruth","Tamar","Naomi","Matthew 1:5"],
+[2,"Mt","What did Joseph first plan to do when he learned Mary was pregnant?","End the engagement quietly","Report her to the priests","Leave for Egypt","Marry her at once","Matthew 1:19"],
+[2,"Mt","Whom did Herod ask where the Messiah would be born?","The leading priests and teachers of religious law","The wise men","His royal advisers","The prophets of Jerusalem","Matthew 2:4"],
+[2,"Mt","Where did the wise men come from?","Eastern lands","Egypt","Rome","The land of Sheba","Matthew 2:1"],
+[2,"Mt","Which boys did Herod order to be killed?","Boys two years old and under","All firstborn sons","Boys under one year old","Boys under five years old","Matthew 2:16"],
+[2,"Mt","Why was Joseph afraid to go back to Judea?","Archelaus was ruling there","Herod was still alive","The wise men had warned him","There was a famine","Matthew 2:22"],
+[2,"Mt","Matthew says the prophets foretold that Jesus would be called a…","Nazarene","Galilean","Bethlehemite","Son of Joseph","Matthew 2:23"],
+[2,"Mt","How were the wise men warned not to go back to Herod?","In a dream","By an angel at the house","By Joseph","By the star","Matthew 2:12"],
+[2,"Lk","Which priestly division did Zechariah belong to?","Abijah","Levi","Aaron","Zadok","Luke 1:5"],
+[2,"Lk","Elizabeth was a descendant of which priestly ancestor?","Aaron","Levi","Abijah","Melchizedek","Luke 1:5"],
+[2,"Lk","What was Zechariah doing when the angel appeared?","Burning incense in the sanctuary","Offering a lamb","Praying at home","Reading the scroll of Isaiah","Luke 1:9-11"],
+[2,"Lk","What happened to Zechariah because he doubted the angel?","He could not speak until the child was born","He became blind","He was removed from the priesthood","He was struck deaf for a year","Luke 1:20"],
+[2,"Lk","How far along was Elizabeth's pregnancy when Gabriel visited Mary?","Sixth month","Third month","Fifth month","Ninth month","Luke 1:36"],
+[2,"Lk","What happened when Elizabeth heard Mary's greeting?","Her baby leaped within her","She fell to the ground","She began to weep","She sang a psalm of David","Luke 1:41"],
+[2,"Lk","About how long did Mary stay with Elizabeth?","Three months","Three weeks","Six months","One month","Luke 1:56"],
+[2,"Lk","How did Zechariah confirm his son's name?","He wrote it on a tablet","He whispered it to Elizabeth","He announced it in the Temple","He nodded to the priests","Luke 1:63"],
+[2,"Lk","Who was governor of Syria during the first census?","Quirinius","Pilate","Felix","Herod","Luke 2:2"],
+[2,"Lk","What offering did Mary and Joseph bring at the Temple?","A pair of turtledoves or two young pigeons","A spotless lamb","A young bull","Fine flour and oil","Luke 2:24"],
+[2,"Lk","Anna belonged to which tribe?","Asher","Judah","Levi","Benjamin","Luke 2:36"],
+[2,"Lk","What did Simeon tell Mary would pierce her soul?","A sword","An arrow","Sorrow like a thorn","A spear","Luke 2:35"],
+[2,"Lk","On which day was Jesus circumcised and named?","The eighth day","The seventh day","The fortieth day","The third day","Luke 2:21"],
+[2,"Lk","After how many days did his parents find Jesus in the Temple?","Three","One","Seven","Two","Luke 2:46"],
+[2,"Lk","Besides Savior, what else did the angel call the newborn?","The Messiah, the Lord","The King of the Jews","The Son of David","The Lamb of God","Luke 2:11"],
+[2,"Jn","According to John 1:14, what did the Word do?","Became human and made his home among us","Wrote the law on stone","Appeared as a pillar of fire","Spoke from heaven","John 1:14"],
+[2,"Jn","What right did he give to those who believed and accepted him?","To become children of God","To rule with him","To enter the Temple","To see God's face","John 1:12"],
+[2,"Jn","How did his own people respond when he came?","They rejected him","They crowned him","They followed John instead","They fled","John 1:11"],
+[2,"Jn","What came through Jesus Christ, compared with the law through Moses?","God's unfailing love and faithfulness","A new temple","A second law","The prophets","John 1:17"],
+[2,"Is7","Which two kings set out to attack Jerusalem in Isaiah 7?","Rezin and Pekah","Ahaz and Hezekiah","Sennacherib and Rezin","Pekah and Jeroboam","Isaiah 7:1"],
+[2,"Is7","Which of Isaiah's sons went with him to meet Ahaz?","Shear-jashub","Maher-shalal-hash-baz","Immanuel","Hezekiah","Isaiah 7:3"],
+[2,"Is7","How did Ahaz respond when told to ask for a sign?","He refused, saying he would not test the LORD","He asked for fire from heaven","He asked for the sun to move back","He asked for rain","Isaiah 7:12"],
+[2,"Is9","Which two tribal lands does Isaiah 9 mention?","Zebulun and Naphtali","Judah and Benjamin","Ephraim and Manasseh","Asher and Dan","Isaiah 9:1"],
+[2,"Is9","Where will the government rest?","On his shoulders","On his throne","In Jerusalem","In his hands","Isaiah 9:6"],
+[2,"Is11","Which pair is NOT listed among the qualities of the Spirit in Isaiah 11:2?","Joy and gladness","Wisdom and understanding","Counsel and might","Knowledge and the fear of the LORD","Isaiah 11:2"],
+[2,"Is11","The earth will be filled with people who know the LORD as…","The waters fill the sea","The stars fill the sky","The sand fills the shore","Light fills the day","Isaiah 11:9"],
+[2,"Mic","How does Micah 5 describe Bethlehem Ephrathah?","A small village among the people of Judah","The greatest city of Judah","The city of the priests","A fortress in the hills","Micah 5:2"],
+[2,"Hos","With what did God lead Israel in Hosea 11?","Ropes of kindness and love","A pillar of cloud","A shepherd's staff","Chains of iron","Hosea 11:4"],
+[2,"Jer","With whom will God make a new covenant?","The people of Israel and Judah","The nations","Egypt and Assyria","Only the priests","Jeremiah 31:31"],
+[2,"Jer","Where will God write his instructions under the new covenant?","On their hearts","On tablets of stone","On their doorposts","On scrolls in the Temple","Jeremiah 31:33"],
+[3,"Mt","How many dreams with divine guidance occur in Matthew 1–2 in total?","5","3","4","6","Matthew 1:20; 2:12, 13, 19, 22"],
+[3,"Mt","How many of those dreams were given to Joseph?","4","3","2","5","Matthew 1:20; 2:13, 19, 22"],
+[3,"Mt","Who was the mother of Obed?","Ruth","Rahab","Tamar","Naomi","Matthew 1:5"],
+[3,"Mt","Which twins were born to Judah and Tamar?","Perez and Zerah","Jacob and Esau","Hezron and Ram","Boaz and Obed","Matthew 1:3"],
+[3,"Mt","Matthew's second group of 14 generations ends with which event?","The Babylonian exile","The reign of David","The birth of the Messiah","The return from Egypt","Matthew 1:17"],
+[3,"Mt","According to Matthew, who was Joseph's father?","Jacob","Heli","Matthan","Eleazar","Matthew 1:16"],
+[3,"Mt","What did Herod secretly ask the wise men?","The exact time the star first appeared","The names of their kings","The road they took","What gifts they brought","Matthew 2:7"],
+[3,"Mt","Who besides Herod was disturbed by the wise men's news?","Everyone in Jerusalem","Only the priests","The Roman soldiers","The people of Bethlehem","Matthew 2:3"],
+[3,"Mt","In Matthew's quotation of Micah, the ruler will be a ___ for God's people Israel.","Shepherd","Judge","Priest","Prophet","Matthew 2:6"],
+[3,"Lk","To whom did Luke address his account?","Theophilus","Timothy","Titus","Cornelius","Luke 1:3"],
+[3,"Lk","In whose spirit and power would John go before the Lord?","Elijah","Moses","Elisha","Samuel","Luke 1:17"],
+[3,"Lk","What must John never touch?","Wine or other alcoholic drinks","Unclean food","A dead body","Oil or perfume","Luke 1:15"],
+[3,"Lk","How long did Elizabeth stay in seclusion after conceiving?","Five months","Three months","Six months","Nine months","Luke 1:24"],
+[3,"Lk","What name did the neighbors want to give Elizabeth's baby?","Zechariah","Aaron","Abijah","Joseph","Luke 1:59"],
+[3,"Lk","What did Zechariah prophesy his son would be called?","The prophet of the Most High","The Son of the Most High","The light of the nations","The great high priest","Luke 1:76"],
+[3,"Lk","Who was Anna's father?","Phanuel","Asher","Simeon","Elkanah","Luke 2:36"],
+[3,"Lk","How long had Anna been married before her husband died?","Seven years","Twelve years","Forty years","Three years","Luke 2:36"],
+[3,"Lk","In the NLT, until what age did Anna live as a widow?","84","70","90","100","Luke 2:37"],
+[3,"Lk","How far had Mary and Joseph travelled before they noticed Jesus was missing?","A full day","Half a day","Three days","Two hours","Luke 2:44"],
+[3,"Lk","Where did Jesus say he must be?","In his Father's house","Among the teachers","In Nazareth","With his disciples","Luke 2:49"],
+[3,"Lk","Where did John live until he began his public ministry?","In the wilderness","In the Temple","In Nazareth","By the Jordan in Galilee","Luke 1:80"],
+[3,"Lk","How did Mary first answer Gabriel's explanation?","'I am the Lord's servant.'","'How can this be?'","'My soul praises the Lord.'","'Blessed be the God of Israel.'","Luke 1:38"],
+[3,"Jn","What did John the Baptist say about the one coming after him?","He existed long before me","He is my disciple","He will baptize with water","He is a prophet like Moses","John 1:15"],
+[3,"Jn","What have we all received from his abundance?","One gracious blessing after another","The law and the prophets","Eternal riches","Power and glory","John 1:16"],
+[3,"Jn","According to John 1:18, who has revealed God to us?","The unique One, who is near the Father's heart","Moses","John the Baptist","The angels","John 1:18"],
+[3,"Is7","What does God call the two attacking kings in the NLT?","Burned-out embers","Withered reeds","Broken pots","Wandering sheep","Isaiah 7:4"],
+[3,"Is7","Where did Isaiah meet Ahaz?","At the end of the aqueduct that fed the upper pool","At the Temple gate","In the king's palace","At the Jordan River","Isaiah 7:3"],
+[3,"Is7","In the NLT, what will the child eat?","Yogurt and honey","Bread and wine","Milk and figs","Locusts and honey","Isaiah 7:15"],
+[3,"Is7","From beyond which river would the Lord hire a 'razor'?","Euphrates","Jordan","Nile","Tigris","Isaiah 7:20"],
+[3,"Is9","The yoke would be broken as when God destroyed the army of…","Midian","Egypt","Assyria","Philistia","Isaiah 9:4"],
+[3,"Is9","What will make the child's eternal reign happen?","The passionate commitment of the LORD of Heaven's Armies","The armies of Israel","The prayers of the priests","The faith of the king","Isaiah 9:7"],
+[3,"Is11","In the NLT, the shoot grows from the stump of whose family? (Other translations: Jesse)","David's","Abraham's","Judah's","Solomon's","Isaiah 11:1"],
+[3,"Is11","What will the Branch wear like a belt?","Righteousness","Truth","Faithfulness","Justice","Isaiah 11:5"],
+[3,"Is11","Which animal will eat hay like a cow?","The lion","The bear","The leopard","The wolf","Isaiah 11:7"],
+[3,"Mic","How does Micah describe the ruler's origins?","From the distant past","From the house of Aaron","From the north","From the exiles in Babylon","Micah 5:2"],
+[3,"Mic","Against Assyria, how many rulers and princes will Israel raise?","Seven rulers and eight princes","Three rulers and four princes","Twelve rulers and twelve princes","Five rulers and six princes","Micah 5:5"],
+[3,"Hos","God asks how he could destroy Israel like which two cities?","Admah and Zeboiim","Sodom and Gomorrah","Tyre and Sidon","Nineveh and Babylon","Hosea 11:8"],
+[3,"Hos","What does God call himself in Hosea 11:9?","The Holy One living among you","The Mighty One of Jacob","The LORD of Heaven's Armies","The Shepherd of Israel","Hosea 11:9"],
+[3,"Jer","Which proverb will people no longer quote?","The parents have eaten sour grapes…","Like mother, like daughter","Pride goes before destruction","The fathers ate bitter herbs…","Jeremiah 31:29"],
+[3,"Jer","With what kind of love has God loved his people?","An everlasting love","A jealous love","A father's love","A first love","Jeremiah 31:3"],
+[1,"Mt","Who appeared to Joseph in his first dream?","An angel of the Lord","The prophet Isaiah","Gabriel by name","Mary's father","Matthew 1:20"],
+[1,"Mt","What was the name of Jesus' mother?","Mary","Elizabeth","Anna","Martha","Matthew 1:16"],
+[1,"Lk","In which town was Jesus born, according to the angel?","Bethlehem, the city of David","Nazareth","Jerusalem","Hebron","Luke 2:11"],
+[1,"Jn","Complete John 1:1: 'The Word was with God, and the Word was ___.'","God","Light","Life","Truth","John 1:1"],
+[1,"Is9","Which of these is one of the child's titles in Isaiah 9:6?","Mighty God","Holy One of Israel","King of Kings","Son of Man","Isaiah 9:6"],
+[1,"Mic","According to Micah 5, the ruler will be the source of…","Peace","War","Wealth","The law","Micah 5:5"],
+[1,"Jer","In Jeremiah 31:34, what will God never again remember?","Their sins","Their names","Their enemies","Their exile","Jeremiah 31:34"],
+[1,"Hos","Hosea 11:1: God loved Israel when Israel was a…","Child","Shepherd","Nation","Slave","Hosea 11:1"],
+[1,"Is11","In Isaiah 11:1, what grows out of the stump?","A shoot, a new Branch","A cedar tree","A vine","A crown","Isaiah 11:1"],
+[1,"Lk","What did the shepherds do after they saw the baby?","Told everyone what had happened","Stayed silent","Went to tell Herod","Stayed to live in Bethlehem","Luke 2:17"],
+[1,"Lk","Who told the shepherds the good news?","An angel of the Lord","Mary","The wise men","Simeon","Luke 2:9-10"],
+[2,"Mt","Herod's advisers quoted a prophecy about Bethlehem from which prophet?","Micah","Isaiah","Jeremiah","Hosea","Matthew 2:5-6; Micah 5:2"],
+[2,"Mt","How did the wise men feel when they saw the star again?","Filled with joy","Afraid","Confused","Tired","Matthew 2:10"],
+[2,"Lk","How does Mary's song begin in the NLT?","'Oh, how my soul praises the Lord.'","'My heart rejoices in the Lord.'","'Glory to God in highest heaven.'","'Blessed be the God of Israel.'","Luke 1:46"],
+[2,"Lk","What sign were the shepherds given?","A baby wrapped in strips of cloth, lying in a manger","A star over the house","A dove from heaven","An angel at the door","Luke 2:12"],
+[2,"Lk","What did Mary do with the shepherds' report?","Kept these things in her heart and thought about them often","Told everyone in Bethlehem","Wrote it down","Took it to the priests","Luke 2:19"],
+[2,"Jn","John 1:13: those who believe are reborn…","From God","Through the law","By physical birth","Through baptism alone","John 1:13"],
+[2,"Is7","Who was the grandfather of King Ahaz?","Uzziah","Jotham","Hezekiah","David","Isaiah 7:1"],
+[2,"Is9","Isaiah 9:1 speaks of Galilee of the…","Gentiles","Nations of the north","Prophets","Fishermen","Isaiah 9:1"],
+[2,"Hos","In Hosea 11, Israel offered sacrifices to the images of…","Baal","Molech","Dagon","Asherah","Hosea 11:2"],
+[2,"Jer","In Jeremiah 31, watchmen will shout from the hill country of…","Ephraim","Judah","Gilead","Bashan","Jeremiah 31:6"],
+[3,"Mt","How did the angel address Joseph in his first dream?","Joseph, son of David","Joseph, son of Jacob","Joseph, righteous man","Joseph, carpenter","Matthew 1:20"],
+[3,"Mt","How many generations were there from the exile to the Messiah?","14","12","10","42","Matthew 1:17"],
+[3,"Lk","Where does Gabriel say he stands?","In the very presence of God","At the gate of heaven","Beside the altar","Before the throne of David","Luke 1:19"],
+[3,"Lk","Simeon called Jesus a light to reveal God to…","The nations","The priests","The shepherds","Jerusalem only","Luke 2:32"],
+[3,"Lk","Luke 2:52: Jesus grew in wisdom, in stature and in favor with…","God and all the people","The Temple teachers","His brothers","The Romans","Luke 2:52"],
+[3,"Jn","According to John 1:10, how did the world respond to him?","It did not recognize him","It worshiped him","It feared him","It crowned him","John 1:10"],
+[3,"Is7","God would whistle for flies from Egypt and bees from…","Assyria","Babylon","Syria","Edom","Isaiah 7:18"],
+[3,"Is9","Israel boasts that it will replace fallen bricks with…","Cut stone","Cedar beams","Gold","Marble","Isaiah 9:10"],
+[3,"Is11","Which place is NOT listed among those from which God gathers the remnant?","Rome","Assyria","Egypt","Elam","Isaiah 11:11"],
+[3,"Jer","What did Jeremiah say about his sleep after the vision?","It had been very sweet","It was troubled","It lasted three days","It was full of dreams","Jeremiah 31:26"]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get("cbq-stats",{}),missed=store.get("cbq-missed",[]);
+let level="1",deck=[],i=0,score=0,tick=null,left=10,answered=false,cur=null;
+const LV={1:"Round 1 · Low",2:"Round 2 · Medium",3:"Round 3 · High"};
+
+// countdown
+const now=new Date(),ev=new Date(2026,11,24);const d=Math.ceil((ev-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$("#days").textContent=d>0?d:"Today";if(d<=0)$("#dlabel").textContent="Quiz day: December 24, 2026";else if(d===1)$("#dlabel").textContent="day to go: the quiz is tomorrow";
+
+// tabs
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["practice","study","missed","progress","quizday"].forEach(s=>$("#"+s).hidden=s!==t);if(t==="missed")renderMissed();if(t==="progress")renderBars();}
+
+// controls
+$("#pass").innerHTML='<option value="">All passages</option>'+Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+document.querySelectorAll("#lvl button").forEach(b=>b.onclick=()=>{level=b.dataset.v;document.querySelectorAll("#lvl button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+
+// speech
+const synth=window.speechSynthesis;
+let vs=[],spk=0,ac=null;
+function loadVoices(){if(!synth)return;vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));const sel=$("#vsel"),keep=store.get("cbq-voice","");
+sel.innerHTML='<option value="">Device default</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");sel.value=vs.some(v=>v.voiceURI===keep)?keep:""}
+function pickVoice(){const id=$("#vsel").value;return vs.find(v=>v.voiceURI===id)||vs.find(v=>/en(-|_)(US|GB|NG)/i.test(v.lang))||vs[0]}
+// Reads text in short sentences so long questions are not cut off by the browser.
+function speak(text,done,force){const id=++spk;if(!synth||(!force&&!$("#voice").checked)){if(done)setTimeout(done,0);return}
+try{synth.cancel()}catch(e){}
+const parts=(text.match(/[^.?!]+[.?!]*/g)||[text]).map(s=>s.trim()).filter(Boolean);const rate=+$("#rate").value||.95;
+let k=0,fired=false;const fin=()=>{if(!fired&&id===spk){fired=true;clearTimeout(guard);done&&done()}};
+const guard=setTimeout(fin,Math.max(5000,text.length*130/rate));
+const next=()=>{if(id!==spk)return;if(k>=parts.length){fin();return}const u=new SpeechSynthesisUtterance(parts[k++]);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";u.rate=rate;u.onend=next;u.onerror=next;try{synth.speak(u)}catch(e){fin()}};
+setTimeout(next,80)}
+function stopSpeech(){spk++;try{synth&&synth.cancel()}catch(e){}}
+function audioOn(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}}
+function beep(f,d){if(!ac||!$("#voice").checked)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const WORD=["zero","one","two","three"];
+if(!synth)$("#vnote").hidden=false;else{loadVoices();if(synth.addEventListener)synth.addEventListener("voiceschanged",loadVoices);else synth.onvoiceschanged=loadVoices}
+$("#vsel").onchange=()=>store.set("cbq-voice",$("#vsel").value);
+$("#testv").onclick=()=>{audioOn();speak("Welcome to the Christmas Story Bible Quiz. Teams, you have ten seconds to answer each question.",null,true)};
+
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+let mode="std",rs={};
+function build(src){mode=src?"std":level==="sim"?"sim":level==="tb"?"tb":"std";const p=$("#pass").value;const fp=q=>!p||q[1]===p;
+if(mode==="sim")return[1,2,3].flatMap(l=>shuffle(Q.filter(q=>q[0]===l&&fp(q))).slice(0,15));
+if(mode==="tb")return shuffle(Q.filter(q=>q[0]>=2&&fp(q))).slice(0,15);
+let pool=src||Q.filter(q=>(level==="0"||q[0]==+level)&&fp(q));return shuffle(pool).slice(0,src?pool.length:20)}
+function start(src){deck=build(src);if(!deck.length){$("#start").querySelector("p").textContent="No questions match that round and passage. Try Mixed or All passages.";return}audioOn();i=0;score=0;rs={1:[0,0],2:[0,0],3:[0,0]};$("#start").hidden=true;$("#done").hidden=true;$("#live").hidden=false;$("#setup").hidden=true;show("practice");try{$("#qcard").scrollIntoView({block:"start"})}catch(e){}ask()}
+$("#go").onclick=()=>start();$("#again").onclick=()=>start();$("#tomiss").onclick=()=>show("missed");
+$("#drillmiss").onclick=()=>{const m=Q.filter(q=>missed.includes(q[2]));if(m.length)start(m)};
+$("#clrmiss").onclick=()=>{missed=[];store.set("cbq-missed",missed);renderMissed()};
+$("#reset").onclick=()=>{stats={};store.set("cbq-stats",stats);renderBars()};
+$("#stop").onclick=finish;$("#repeat").onclick=()=>{if(cur&&!answered){clearInterval(tick);setRing(10);speak(readout(cur),()=>{if(!answered)runTimer()},true)}};
+function goNext(){clearTimeout(autoT);i++;i<deck.length?ask():finish()}
+let autoT=null;$("#next").onclick=goNext;
+const said=s=>String(s).replace(/…/g,"blank").replace(/^'|'$/g,"");
+function readout(c){const n=i+1,lv=c.q[0];
+const head=mode==="tb"?`Tie-breaker. Question ${n}.`:(mode==="sim"&&(i===0||deck[i-1][0]!==lv)?`Round ${WORD[lv]}. `:"")+`Question ${n}.`;
+const body=said(c.q[2]);if(mode==="tb")return`${head} ${body} Your time starts now.`;
+return`${head} ${body} ${c.opts.map((o,k)=>`Option ${"ABCD"[k]}. ${said(o)}.`).join(" ")} Your time starts now.`}
+function verdict(k){const c=cur,L="ABCD"[c.correct],ans=said(c.q[3]);
+if(mode==="tb")return k===c.correct?"Point won.":`No point. The answer is ${ans}.`;
+if(k===c.correct)return`Option ${L}. ${ans}. That is correct. One point.`;
+if(k===-1)return`Time is up. The correct answer is option ${L}. ${ans}.`;
+return`Option ${"ABCD"[k]}. ${said(c.opts[k])}. That is not correct. The correct answer is option ${L}. ${ans}.`}
+function ask(){clearInterval(tick);clearTimeout(autoT);answered=false;const q=deck[i];const opts=shuffle(q.slice(3,7));cur={q,opts,correct:opts.indexOf(q[3])};
+$("#qn").textContent=`Question ${i+1} of ${deck.length}`;$("#qp").textContent=P[q[1]].n;$("#ql").textContent=mode==="tb"?"Tie-breaker · no options":LV[q[0]];$("#qt").textContent=q[2];
+if(mode==="sim"&&(i===0||deck[i-1][0]!==q[0]))$("#qn").textContent=`${LV[q[0]]} begins · Question ${i+1} of ${deck.length}`;
+if(mode==="tb"){$("#opts").innerHTML=`<button class="opt" id="reveal"><b>?</b><span>Say your answer out loud, then tap to reveal</span></button>`;$("#reveal").onclick=reveal}
+else{$("#opts").innerHTML=opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("");
+$("#opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));}
+$("#fb").className="fb";$("#next").hidden=true;$("#sc").textContent=`${score} / ${i}`;setRing(10);
+speak(readout(cur),()=>{if(!answered&&cur.q===q)runTimer()})}
+function setRing(s){$("#sec").textContent=s;$("#arc").style.strokeDashoffset=276.5*(1-s/10)}
+function runTimer(){if(!$("#timer").checked){$("#sec").textContent="–";return}left=10;setRing(10);tick=setInterval(()=>{left--;setRing(left);if(left===5)beep(660,.1);if(left>0&&left<=3)beep(880,.12);if(left<=0){clearInterval(tick);beep(440,.5);mode==="tb"?reveal(true):pick(-1)}},1000)}
+function reveal(timeUp){if(answered||cur.revealed)return;cur.revealed=true;clearInterval(tick);speak((timeUp===true?"Time. ":"")+"The answer is "+said(cur.q[3])+".");
+$("#opts").innerHTML=`<div class="opt ok"><b>✓</b><span>${esc(cur.q[3])} <small style="color:var(--mut)">(${esc(cur.q[7])})</small></span></div><div class="row" style="margin-top:4px"><button class="btn pri" id="gotit">We had it</button><button class="btn" id="missedit">We missed it</button></div>`;
+$("#gotit").onclick=()=>pick(cur.correct);$("#missedit").onclick=()=>pick(-2)}
+function pick(k){if(answered)return;answered=true;clearInterval(tick);const c=cur,ok=k===c.correct;
+const last=i+1>=deck.length;speak(verdict(k)+(last?" That was the final question.":""),()=>{if($("#auto").checked&&cur===c&&!$("#live").hidden)autoT=setTimeout(goNext,$("#voice").checked?1500:3500)});
+$("#opts").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===c.correct)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+if(ok)score++;const r=rs[c.q[0]];r[1]++;if(ok)r[0]++;const s=stats[c.q[1]]||{r:0,t:0};s.t++;if(ok)s.r++;stats[c.q[1]]=s;store.set("cbq-stats",stats);
+if(ok)missed=missed.filter(x=>x!==c.q[2]);else if(!missed.includes(c.q[2]))missed.push(c.q[2]);store.set("cbq-missed",missed);
+const fb=$("#fb");fb.className="fb show";fb.innerHTML=mode==="tb"?`<b>${ok?"Point won.":"No point."}</b>`:`<b>${ok?"Correct, 1 point.":k<0?"Time's up, 0 points.":"Not this time, 0 points."}</b> The answer is ${"ABCD"[c.correct]}: ${esc(c.q[3])}. <span style="color:var(--mut)">(${esc(c.q[7])})</span>`;
+$("#sc").textContent=`${score} / ${i+1}`;$("#next").hidden=false;$("#next").textContent=i+1<deck.length?"Next question":"See results";$("#next").focus();updMc()}
+function finish(){clearInterval(tick);clearTimeout(autoT);stopSpeech();$("#setup").hidden=false;const n=answered?i+1:i;$("#live").hidden=true;$("#done").hidden=false;const pct=n?Math.round(score/n*100):0;
+$("#dt").textContent=`${score} of ${n} correct${n?` · ${pct}%`:""}`;$("#dp").textContent=(mode==="sim"?[1,2,3].filter(l=>rs[l][1]).map(l=>`${LV[l]}: ${rs[l][0]}/${rs[l][1]}`).join(" · ")+". ":"")+(pct>=85?"Championship form. Move up a round or try Mixed.":pct>=60?"Solid. Review your missed questions, then go again.":"Keep going. Read the passage in the Study tab, then drill it again.");}
+document.addEventListener("keydown",e=>{if($("#live").hidden||answered||mode==="tb")return;const k="abcd".indexOf(e.key.toLowerCase());if(k>=0&&!e.target.closest("select")){e.preventDefault();pick(k)}});
+
+// study
+$("#cards").innerHTML=Object.entries(P).map(([k,v])=>`<div class="card ps"><h3>${v.n}</h3><p class="fo">${v.f} · ${Q.filter(q=>q[1]===k).length} practice questions</p><ul>${v.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+<div class="row"><a class="btn pri" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(v.ref)}&version=NLT" target="_blank" rel="noopener">Read in NLT</a><button class="btn" data-listen="${k}">Listen to notes</button><button class="btn ghost" data-drill="${k}">Drill</button></div></div>`).join("");
+$("#cards").addEventListener("click",e=>{const l=e.target.closest("[data-listen]"),dr=e.target.closest("[data-drill]");
+if(l){const v=P[l.dataset.listen];if(l.dataset.on){stopSpeech();delete l.dataset.on;l.textContent="Listen to notes";return}document.querySelectorAll("[data-listen]").forEach(x=>{delete x.dataset.on;x.textContent="Listen to notes"});l.dataset.on=1;l.textContent="Stop";speak(v.n+". "+v.f+". "+v.k.join(" "),()=>{delete l.dataset.on;l.textContent="Listen to notes"},true)}
+if(dr){$("#pass").value=dr.dataset.drill;level="0";document.querySelectorAll("#lvl button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="0"));start()}});
+
+function updMc(){$("#mc").textContent=missed.length?`(${missed.length})`:""}
+function renderMissed(){const m=Q.filter(q=>missed.includes(q[2]));$("#drillmiss").disabled=!m.length;$("#mlist").innerHTML=m.length?m.map(q=>`<div class="miss"><p><b>${esc(q[2])}</b></p><p>${esc(q[3])}</p><small>${esc(P[q[1]].n)} · ${esc(q[7])} · ${LV[q[0]]}</small><div class="row" style="margin-top:6px"><button class="btn ghost" data-read="${Q.indexOf(q)}">Read aloud</button></div></div>`).join(""):'<p style="color:var(--mut)">Nothing here yet. Questions you miss in practice will appear here.</p>'}
+function renderBars(){$("#bars").innerHTML=Object.entries(P).map(([k,v])=>{const s=stats[k];const p=s&&s.t?Math.round(s.r/s.t*100):0;return`<div class="bar"><span>${v.n}</span><i><s style="width:${p}%"></s></i><em>${s?p+"% · "+s.t:"–"}</em></div>`}).join("")}
+$("#mlist").addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(!b)return;const q=Q[+b.dataset.read];speak(`${said(q[2])} The answer is ${said(q[3])}.`,null,true)});
+updMc();
+}
+</script>
+</body>
+</html>
